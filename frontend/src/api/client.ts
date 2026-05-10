@@ -14,7 +14,9 @@ import type {
   Token
 } from "../types";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
+const API_URL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.PROD ? "/_backend/api/v1" : "http://localhost:8000/api/v1");
 
 interface RequestOptions extends RequestInit {
   token?: string | null;
