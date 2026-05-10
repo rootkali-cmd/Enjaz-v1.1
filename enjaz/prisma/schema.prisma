@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                 String         @id @default(cuid())
+  email              String         @unique
+  name               String?
+  password           String?
+  image              String?
+  emailVerified      DateTime?
+  role               String         @default("user")
+  onboardingComplete Boolean        @default(false)
+  businesses         Business[]
+  generations        Generation[]
+  contacts           Contact[]
+  tasks              Task[]
+  brandVoices        BrandVoice[]
+  customerReplies    CustomerReply[]
+  subscription       Subscription?
+  payments           Payment[]
+  usage              Usage[]
+  inboxItems         BusinessInboxItem[]
+  whatsappAutomation WhatsAppAutomation?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+}
+
+model Business {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           String
+  name           String
+  description    String?
+  targetAudience String?
+  dialect        String       @default("professional")
+  productService String?
+  currentOffers  String?
+  city           String?
+  country        String?
+  goal           String?
+  brandVoices    BrandVoice[]
+  generations    Generation[]
+  contacts       Contact[]
+  tasks          Task[]
+  customerReplies CustomerReply[]
+  inboxItems     BusinessInboxItem[]
+  whatsappAutomation WhatsAppAutomation[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Generation {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId    String?
+  business      Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  contentType   String
+  platform      String?
+  objective     String?
+  tone          String
+  contentLength String?
+  prompt        String
+  content       String
+  tokensUsed    Int?
+  model         String    @default("gpt-4o-mini")
+  scheduledDate DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model Subscription {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                String    @default("free")
+  status              String    @default("active")
+  provider            String    @default("manual")
+  stripeCustomerId    String?   @unique
+  stripeSubscriptionId String?  @unique
+  paypalOrderId       String?
+  paypalSubscriptionId String?  @unique
+  suspendedReason     String?
+  currentPeriodStart  DateTime?
+  currentPeriodEnd    DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model Usage {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month  String
+  count  Int    @default(0)
+  limit  Int    @default(10)
+
+  @@unique([userId, month])
+}
+
+model Contact {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  name       String
+  phone      String?
+  email      String?
+  notes      String?
+  status     String   @default("lead")
+  source     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId  String?
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  priority    String   @default("medium")
+  status      String   @default("pending")
+  dueDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BrandVoice {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId      String?
+  business        Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  description     String?
+  keywords        String?
+  bannedWords     String?
+  tone            String?
+  dialect         String?
+  customerCalling String?
+  preferredCta    String?
+  brandColors     String?
+  socialLinks     String?
+  whatsappNumber  String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model CustomerReply {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  title      String
+  content    String
+  category   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan        String
+  amount      Float
+  provider    String   @default("manual")
+  externalOrderId String? @unique
+  providerStatus String?
+  customerName String?
+  phone       String
+  transferPhoto String?
+  status      String   @default("pending")
+  paidAt       DateTime?
+  reviewedAt  DateTime?
+  reviewedBy  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model BusinessInboxItem {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId  String?
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  channel     String    @default("whatsapp")
+  customerName String?
+  customerPhone String?
+  message     String
+  direction   String    @default("inbound")
+  status      String    @default("open")
+  aiReplyDraft String?
+  metadata    String?
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model WhatsAppAutomation {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId     String?
+  business       Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  enabled        Boolean   @default(false)
+  assistantTone  String?
+  replyLanguage  String    @default("ar")
+  fallbackMessage String?
+  notifyOwner    Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}

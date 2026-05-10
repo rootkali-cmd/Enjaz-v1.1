@@ -1,0 +1,44 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/.venv/
+backend/clinic_dev.db
+
+# JavaScript
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env.local
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# enjaz (Next.js)
+enjaz/node_modules/
+enjaz/.next/
+enjaz/.vercel/
+enjaz/next-env.d.ts
+enjaz/*.tsbuildinfo
+enjaz/wrangler.toml
+
+# WhatsApp bot
+whatsapp_bot/__pycache__/
+
+# Credentials
+*credentials*.json
+google-calendar-credentials.json
+
+# IDE
+.idea/
+.vscode/
